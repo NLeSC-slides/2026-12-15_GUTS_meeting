@@ -159,16 +159,16 @@
                   <path class="line" d="M10 300H930"/><text class="small end" x="930" y="285">time</text>
                   <text class="code" x="0" y="112">submit</text><path class="line" d="M10 130H92"/>
                   <rect class="link" id="link1" x="100" y="70" width="230" height="120" rx="10"/>
-                  <g class="fragment fade-out" data-fragment-index="1"><text class="name inv" x="215" y="108">link 1</text><text class="inv mid" x="215" y="140">one Slurm job</text><text class="inv mid" x="215" y="170">steps 0 to 84</text></g>
+                  <g class="fragment fade-out" data-fragment-index="1"><text class="name inv" x="215" y="108">link 1</text><text class="inv mid" x="215" y="140">one Slurm job</text><text class="inv mid" x="215" y="170">steps 0 to 86</text></g>
                   <g class="fragment" data-fragment-index="0">
                     <path class="line dashed" d="M130 196C130 262 560 262 560 196"/><text class="small mid" x="345" y="270">queues link 2</text>
                     <g class="fragment fade-out" data-fragment-index="1"><rect class="waiting" x="510" y="70" width="200" height="120" rx="10"/><text class="name mid" x="610" y="108">link 2</text><text class="mid" x="610" y="140">waits</text></g>
                   </g>
                   <g class="fragment" data-fragment-index="1">
-                    <text class="name" x="215" y="108">link 1</text><text class="mid" x="215" y="140">ended</text><text class="mid" x="215" y="170">steps 0 to 84</text>
+                    <text class="name" x="215" y="108">link 1</text><text class="mid" x="215" y="140">ended</text><text class="mid" x="215" y="170">steps 0 to 86</text>
                     <path class="baton" d="M336 130H494"/><text class="code mid" x="420" y="108">restart.toml</text>
                     <rect class="link" id="link2" x="510" y="70" width="200" height="120" rx="10"/>
-                    <g class="fragment fade-out" data-fragment-index="3"><text class="name inv" x="610" y="108">link 2</text><text class="inv mid" x="610" y="140">continues</text><text class="inv mid" x="610" y="170">steps 84 to 100</text></g>
+                    <g class="fragment fade-out" data-fragment-index="3"><text class="name inv" x="610" y="108">link 2</text><text class="inv mid" x="610" y="140">continues</text><text class="inv mid" x="610" y="170">steps 86 to 150</text></g>
                   </g>
                   <g class="fragment" data-fragment-index="2">
                     <path class="line dashed" d="M590 196C590 262 855 262 855 196"/><text class="small mid" x="722" y="270">queues link 3</text>
@@ -176,7 +176,7 @@
                     <text class="mid fragment fade-out" data-fragment-index="3" x="855" y="140">waits</text>
                   </g>
                   <g class="fragment" data-fragment-index="3">
-                    <text class="name" x="610" y="108">link 2</text><text class="mid" x="610" y="140">ended</text><text class="mid" x="610" y="170">steps 84 to 100</text>
+                    <text class="name" x="610" y="108">link 2</text><text class="mid" x="610" y="140">ended</text><text class="mid" x="610" y="170">steps 86 to 150</text>
                     <text class="name mid" x="610" y="50">run is done</text><text class="mid" x="855" y="140">cancelled</text><path class="line plain" d="M815 100H895"/>
                   </g>
                 </svg>
@@ -286,6 +286,8 @@
                  separate fragments. -->
             <section data-state="standard">
               <h2>Install</h2>
+
+              Snellius login node
               <div class="window terminal">
                 <div class="step">
                   <pre><code class="language-shell" data-trim>
@@ -299,6 +301,7 @@
                 <div class="step">
                   <pre class="fragment"><code class="language-shell" data-trim>
                     $ cd infretis_hyperqueue
+                    $ module load 2024 Python/3.12.3-GCCcore-13.3.0
                     $ scripts/setup-venv.sh
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
@@ -328,9 +331,9 @@
               </div>
               <aside class="notes">
                 <ul>
-                  <li>Once per cluster, without admin rights. It took 39 s on DAS-6.</li>
+                  <li>Once per cluster, without admin rights. It took 79 s on Snellius.</li>
                   <li><code>setup-venv.sh</code> installs infretis (our fork) and gutsrun; <code>get-hq.sh</code> gets HyperQueue.</li>
-                  <li>Not shown: three settings that only DAS-6 needs, and the MD engines. On Snellius the engines are modules.</li>
+                  <li>The Python module is only needed for the install. The MD engines are modules too; <code>gutsrun</code> loads them in the job.</li>
                 </ul>
               </aside>
             </section>
@@ -355,7 +358,7 @@
               </div>
               <div class="window fragment" data-title="gutsrun.toml">
                 <pre><code class="language-toml" data-trim>
-                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  site  = "snellius"   # the cluster, described in sites/snellius.toml
                   time  = "00:05:00"   # walltime of each Slurm job
                   links = 5            # at most this many jobs in the chain
                 </code></pre>
@@ -375,17 +378,18 @@
                   <pre><code class="language-shell" data-trim>
                     $ gutsrun-infretis submit --check
                   </code></pre>
-                  <pre class="fragment"><code class="language-plaintext" data-trim data-line-numbers="1-10|1-4|5|6-8|9-10">
+                  <pre class="fragment"><code class="language-plaintext" data-trim data-line-numbers="1-11|1-4|5|6-9|10-11">
                     walltime per link: 00:05:00 (from gutsrun.toml)
                     engines: lammps (from infretis.toml)
                     workers: 4 (from infretis.toml)
                     cores per move: 1 (default)
-                    nodes per link: 1 (derived: 4 workers, 24 moves … per node of 24)
-                    site setup (sites/das6.toml):
-                      export PATH="/var/scratch/$USER/miniforge3/md-bin:$PATH"
+                    nodes per link: 1 (derived: 4 workers, 128 moves … per node of 128)
+                    site setup (sites/snellius.toml):
+                      module load 2025
+                      module load LAMMPS/22Jul2025-foss-2024a-kokkos
                       …
-                    checks passed: water on das6, not started (no restart.toml)
-                    would submit link 1 of 5: sbatch … --partition=defq --nodes=1 …
+                    checks passed: water on snellius, not started (no restart.toml)
+                    would submit link 1 of 5: sbatch … --partition=rome --nodes=1 …
                   </code></pre>
                 </div>
               </div>
@@ -393,9 +397,9 @@
                 This runs on the login node. Nothing is submitted or written.
                 <ol>
                   <li><em>First four lines:</em> each value says where it comes from: your file, infretis's file, or a default.</li>
-                  <li><em>Nodes:</em> you did not set this, it is worked out. 4 workers are 4 moves at a time, with 1 core each; a node has 24 cores, so one node is enough. It also shows waste: 20 cores stay idle here. Fine for a demo.</li>
+                  <li><em>Nodes:</em> you did not set this, it is worked out. 4 workers are 4 moves at a time, with 1 core each; a node has 128 cores, so one node is enough. It also shows waste: 124 cores stay idle here, and you pay for the whole node. Fine for a demo.</li>
                   <li><em>Site setup:</em> comes from the site file that we supply. It makes the MD engine available in the job.</li>
-                  <li><em>Last two lines:</em> the checks passed, and this is the <code>sbatch</code> command it would run. <code>defq</code> is the partition: the group of nodes the job goes to. "Not started" means that this is a new run.</li>
+                  <li><em>Last two lines:</em> the checks passed, and this is the <code>sbatch</code> command it would run. <code>rome</code> is the partition: the group of nodes the job goes to. "Not started" means that this is a new run.</li>
                 </ol>
                 <ul>
                   <li>Not checked: <code>load/</code> and the engine's input files.</li>
@@ -409,10 +413,10 @@
               <h2>A mistake is caught early</h2>
               <div class="window mistake-file" data-title="gutsrun.toml">
                 <pre data-id="mistake-toml"><code class="language-toml" data-trim data-line-numbers>
-                  site  = "das6"       # the cluster, described in sites/das6.toml
-                  time  = "00:05:00"   # walltime of each Slurm job
-                  links = 5            # at most this many jobs in the chain
-                  cores_per_task = 200
+                  site  = "snellius"    # the cluster, described in sites/snellius.toml
+                  time  = "00:05:00"    # walltime of each Slurm job
+                  links = 5             # at most this many jobs in the chain
+                  cores_per_task = 200  # wrong setting!
                 </code></pre>
               </div>
               <div class="window terminal">
@@ -421,14 +425,14 @@
                     $ gutsrun-infretis submit --check
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    gutsrun-infretis: cores_per_task is 200, but a node of das6 has 24
-                    cores (cores_per_node); no move would ever start
+                    gutsrun-infretis: cores_per_task is 200, but a node of snellius has
+                    128 cores (cores_per_node); no move would ever start
                   </code></pre>
                 </div>
               </div>
               <aside class="notes">
                 <ul>
-                  <li>200 cores per move, but a node has 24. Without the check, no move would ever start.</li>
+                  <li>200 cores per move, but a node has 128. Without the check, no move would ever start.</li>
                   <li>Refused on the login node, with the reason, before any waiting in the queue.</li>
                   <li>Next click: the line is gone, and the same check passes.</li>
                 </ul>
@@ -439,7 +443,7 @@
               <h2>A mistake is caught early</h2>
               <div class="window mistake-file" data-title="gutsrun.toml">
                 <pre data-id="mistake-toml"><code class="language-toml" data-trim data-line-numbers>
-                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  site  = "snellius"   # the cluster, described in sites/snellius.toml
                   time  = "00:05:00"   # walltime of each Slurm job
                   links = 5            # at most this many jobs in the chain
                 </code></pre>
@@ -451,45 +455,13 @@
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
                     …
-                    checks passed: water on das6, not started (no restart.toml)
+                    checks passed: water on snellius, not started (no restart.toml)
                   </code></pre>
                 </div>
               </div>
             </section>
 
             <section data-state="standard" data-auto-animate data-auto-animate-restart>
-              <h2>Another cluster</h2>
-              <div class="window" data-title="gutsrun.toml">
-                <pre data-id="cluster-toml"><code class="language-toml" data-trim data-line-numbers>
-                  site  = "das6"       # the cluster, described in sites/das6.toml
-                  time  = "00:05:00"   # walltime of each Slurm job
-                  links = 5            # at most this many jobs in the chain
-                </code></pre>
-              </div>
-              <div class="window terminal">
-                <div class="step">
-                  <pre data-id="cluster-cmd"><code class="language-shell" data-trim>
-                    $ gutsrun-infretis submit --check
-                  </code></pre>
-                  <pre class="fragment" data-id="cluster-out"><code class="language-plaintext" data-trim data-line-numbers>
-                    nodes per link: 1 (derived: 4 workers, 24 moves … per node of 24)
-                    site setup (sites/das6.toml):
-                      export PATH="/var/scratch/$USER/miniforge3/md-bin:$PATH"
-                      …
-                    checks passed: water on das6, not started (no restart.toml)
-                    would submit link 1 of 5: sbatch … --partition=defq --nodes=1 …
-                  </code></pre>
-                </div>
-              </div>
-              <aside class="notes">
-                <ul>
-                  <li>The setup for DAS-6. Next click: one word in the file changes.</li>
-                  <li>Watch the nodes line, the site setup and the partition.</li>
-                </ul>
-              </aside>
-            </section>
-
-            <section data-state="standard" data-auto-animate>
               <h2>Another cluster</h2>
               <div class="window" data-title="gutsrun.toml">
                 <pre data-id="cluster-toml"><code class="language-toml" data-trim data-line-numbers>
@@ -503,7 +475,7 @@
                   <pre data-id="cluster-cmd"><code class="language-shell" data-trim>
                     $ gutsrun-infretis submit --check
                   </code></pre>
-                  <pre data-id="cluster-out"><code class="language-plaintext" data-trim data-line-numbers>
+                  <pre class="fragment" data-id="cluster-out"><code class="language-plaintext" data-trim data-line-numbers>
                     nodes per link: 1 (derived: 4 workers, 128 moves … per node of 128)
                     site setup (sites/snellius.toml):
                       module load 2025
@@ -516,7 +488,39 @@
               </div>
               <aside class="notes">
                 <ul>
-                  <li>128 cores per node instead of 24, modules instead of our own install, partition <code>rome</code> instead of <code>defq</code>.</li>
+                  <li>The setup for Snellius. Next click: one word in the file changes.</li>
+                  <li>Watch the nodes line, the site setup and the partition.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard" data-auto-animate>
+              <h2>Another cluster</h2>
+              <div class="window" data-title="gutsrun.toml">
+                <pre data-id="cluster-toml"><code class="language-toml" data-trim data-line-numbers>
+                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  time  = "00:05:00"   # walltime of each Slurm job
+                  links = 5            # at most this many jobs in the chain
+                </code></pre>
+              </div>
+              <div class="window terminal">
+                <div class="step">
+                  <pre data-id="cluster-cmd"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit --check
+                  </code></pre>
+                  <pre data-id="cluster-out"><code class="language-plaintext" data-trim data-line-numbers>
+                    nodes per link: 1 (derived: 4 workers, 24 moves … per node of 24)
+                    site setup (sites/das6.toml):
+                      export PATH="/var/scratch/$USER/miniforge3/md-bin:$PATH"
+                      …
+                    checks passed: water on das6, not started (no restart.toml)
+                    would submit link 1 of 5: sbatch … --partition=defq --nodes=1 …
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li>DAS-6: 24 cores per node instead of 128, our own install instead of modules, partition <code>defq</code> instead of <code>rome</code>.</li>
                   <li>The simulation itself is unchanged.</li>
                 </ul>
               </aside>
@@ -531,7 +535,7 @@
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
                     …
-                    link 1: job 1296841; follow it with `gutsrun-infretis status --follow`
+                    link 1: job 30567040; follow it with `gutsrun-infretis status --follow`
                   </code></pre>
                 </div>
                 <div class="step">
@@ -539,28 +543,28 @@
                     $ gutsrun-infretis status --follow
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    --- 13:54:31
-                    water-short (das6): step 1 of 100
-                    link  1  job 1296841    RUNNING 0:06 node004
-                    link  2  job 1296842    PENDING 0:00 (Dependency)
+                    --- 17:07:37
+                    water-short (snellius): step 11 of 150
+                    link  1  job 30567040   RUNNING 0:37 tcn133
+                    link  2  job 30567044   PENDING 0:00 (Dependency)
                   </code></pre>
                 </div>
                 <div class="step">
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    --- 13:58:02
-                    water-short (das6): step 84 of 100
-                    link  1  job 1296841    ended …: … signal (walltime …), step 84 of 100
-                    link  2  job 1296842    RUNNING 0:11 node004
-                    link  3  job 1296843    PENDING 0:00 (Dependency)
+                    --- 17:10:37
+                    water-short (snellius): step 86 of 150
+                    link  1  job 30567040   ended …: … signal (walltime …), step 86 of 150
+                    link  2  job 30567044   RUNNING 0:18 tcn133
+                    link  3  job 30567228   PENDING 0:00 (Dependency)
                   </code></pre>
                 </div>
                 <div class="step">
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    --- 13:59:32
-                    water-short (das6): step 100 of 100
-                    link  1  job 1296841    ended …: … signal (walltime …), step 84 of 100
-                    link  2  job 1296842    ended …: done, step 100 of 100
-                    link  3  job 1296843    cancelled: the run was done
+                    --- 17:13:08
+                    water-short (snellius): step 150 of 150
+                    link  1  job 30567040   ended …: … signal (walltime …), step 86 of 150
+                    link  2  job 30567044   ended …: done, step 150 of 150
+                    link  3  job 30567228   cancelled: the run was done
                     chain over: the run is done
                   </code></pre>
                 </div>
@@ -568,10 +572,10 @@
               <aside class="notes">
                 <ul>
                   <li><em>Submit:</em> only link 1 is submitted.</li>
-                  <li><em>13:54:</em> link 1 runs and has already queued link 2. "Dependency": link 2 waits until link 1 has ended.</li>
-                  <li><em>13:58:</em> link 1 stopped before its walltime, at step 84. Link 2 took over at step 84 and queued link 3. "Stopped by a signal" is the normal end of a link, not an error.</li>
-                  <li><em>13:59:</em> step 100, the run is done. Link 3 is not needed and is cancelled.</li>
-                  <li>In reality this took 5 minutes. <code>--follow</code> looks every 30 s; the slide shows three of the updates.</li>
+                  <li><em>17:07:</em> link 1 runs and has already queued link 2. "Dependency": link 2 waits until link 1 has ended.</li>
+                  <li><em>17:10:</em> link 1 stopped before its walltime, at step 86. Link 2 took over at step 86 and queued link 3. "Stopped by a signal" is the normal end of a link, not an error.</li>
+                  <li><em>17:13:</em> step 150, the run is done. Link 3 is not needed and is cancelled.</li>
+                  <li>In reality this took 6 minutes. <code>--follow</code> looks every 30 s; the slide shows three of the updates.</li>
                 </ul>
               </aside>
             </section>
@@ -581,26 +585,25 @@
               <div class="window terminal">
                 <div class="step">
                   <pre><code class="language-shell" data-trim>
-                    $ ssh das6-fs0-vu infretis_hyperqueue/bin/gutsrun-infretis \
-                        status /var/scratch/mussmann/runs/water
+                    $ ssh snellius infretis_hyperqueue/bin/gutsrun-infretis \
+                        status /home/omussmann/guts-demo/water
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    water (das6): step 70 of 1000
-                    link  1  job 1296829    RUNNING 2:41 node004
-                    link  2  job 1296830    PENDING 0:00 (Dependency)
+                    water (snellius): step 72 of 1000
+                    link  1  job 30566926   RUNNING 2:38 tcn121
+                    link  2  job 30566942   PENDING 0:00 (Dependency)
                   </code></pre>
                 </div>
                 <div class="step">
                   <pre class="fragment"><code class="language-shell" data-trim>
-                    $ scripts/wait-jobs.sh das6-fs0-vu \
-                        --run /var/scratch/mussmann/runs/water
+                    $ scripts/wait-jobs.sh snellius --run /home/omussmann/guts-demo/water
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    13:43:29
-                        water (das6): step 88 of 1000
-                        link  1  job 1296829    ended …: … signal (walltime …), step 79 …
-                        link  2  job 1296830    RUNNING 0:38 node004
-                        link  3  job 1296831    PENDING 0:00 (Dependency)
+                    17:08:29
+                        water (snellius): step 84 of 1000
+                        link  1  job 30566926   ended …: … signal (walltime …), step 84 …
+                        link  2  job 30566942   RUNNING 0:12 tcn121
+                        link  3  job 30567124   PENDING 0:00 (Dependency)
                   </code></pre>
                 </div>
               </div>
@@ -621,8 +624,8 @@
                     $ gutsrun-infretis stop
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    link 3 (job 1296831): sent SIGTERM
-                    link 4 (job 1296834): cancelled
+                    link 2 (job 30566942): sent SIGTERM
+                    link 3 (job 30567124): cancelled
                   </code></pre>
                 </div>
                 <div class="step">
@@ -630,10 +633,10 @@
                     $ gutsrun-infretis status
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    water (das6): step 174 of 1000
+                    water (snellius): step 85 of 1000
                     …
-                    link  3  job 1296831    ended …: stopped by request, step 174 of 1000
-                    link  4  job 1296834    not in the queue, no end recorded
+                    link  2  job 30566942   ended …: stopped by request, step 85 of 1000
+                    link  3  job 30567124   not in the queue, no end recorded
                     chain over: stopped by request; `submit` again to continue
                   </code></pre>
                 </div>
@@ -643,7 +646,7 @@
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
                     …
-                    link 1: job 1296835; follow it with `gutsrun-infretis status --follow`
+                    link 1: job 30567188; follow it with `gutsrun-infretis status --follow`
                   </code></pre>
                 </div>
                 <div class="step">
@@ -651,9 +654,9 @@
                     $ gutsrun-infretis status
                   </code></pre>
                   <pre class="fragment"><code class="language-plaintext" data-trim>
-                    water (das6): step 179 of 1000
-                    link  1  job 1296835    RUNNING 0:13 node002
-                    link  2  job 1296836    PENDING 0:00 (Dependency)
+                    water (snellius): step 90 of 1000
+                    link  1  job 30567188   RUNNING 0:29 tcn121
+                    link  2  job 30567193   PENDING 0:00 (Dependency)
                   </code></pre>
                 </div>
               </div>
@@ -661,7 +664,7 @@
                 <ul>
                   <li><code>stop</code> ends the running link as the walltime would, and cancels the waiting one.</li>
                   <li>There is no separate resume command: <code>submit</code> again. "From restart.toml" shows that it continues.</li>
-                  <li>It goes on from step 174. The link numbers start at 1 again, because this is a new chain.</li>
+                  <li>It goes on from step 85. The link numbers start at 1 again, because this is a new chain.</li>
                   <li>Moves that were cut off are redone.</li>
                 </ul>
               </aside>
