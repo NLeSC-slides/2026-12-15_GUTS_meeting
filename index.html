@@ -4,9 +4,9 @@
     <meta charset="utf-8">
 
     <!-- BEGIN CHANGE ME -->
-    <title>TITLE</title>
-    <meta name="description" content="PRESENTATION DESCRIPTION">
-    <meta name="author" content="AUTHOR NAME">
+    <title>GUTS Meeting and Demo</title>
+    <meta name="description" content="Infretis Hyperqueue Demo">
+    <meta name="author" content="Ole Mussmann">
     <!-- END CHANGE ME -->
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -19,6 +19,54 @@
     <link rel="stylesheet" href="dist/theme/black.css">
     <link rel="stylesheet" href="dist/plugin/highlight/monokai.css">
     <link rel="stylesheet" href="dist/plugin/escience_theme/escience.css">
+    <style>
+      /* Code blocks are stepped through by line; the numbers only distract. */
+      .reveal .hljs-ln-numbers { display: none; }
+      /* Comments in the theme's own text colour, only fainter: the themes'
+         comment greys are hard to read on a projector. */
+      .reveal .hljs-comment { color: inherit; opacity: .7; }
+
+      /* .window: dark box; with data-title, a bar on top, e.g. a file name.
+         .terminal: a .step per command with its output. Earlier steps fade once
+         a later one appears. Its background is the one of monokai.css.
+         overflow: visible, because reveal.js otherwise scrolls a highlighted
+         block by the pixel that Firefox makes it too high. */
+      .reveal .window { width: 92%; margin: .6em auto; text-align: left; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
+      .reveal .window pre { width: 100%; margin: 0; box-shadow: none; }
+      .reveal .window pre code { box-sizing: border-box; height: 100%; padding: .6em .8em; }
+      .reveal .window[data-title]::before { content: attr(data-title); display: block; padding: .3em 1em; font: 600 .5em monospace; background: rgb(128 128 128 / .3); }
+      .reveal .terminal { background: #272822; padding: .3em 0; }
+      .reveal .terminal .step { padding: .1em 0; transition: opacity .2s; }
+      .reveal .terminal pre code { padding: 0 .8em; overflow: visible; }
+      .reveal .terminal .step:has(~ .step .visible) { opacity: .5; }
+      /* The same height in both slides of a morph, so that nothing jumps. */
+      .reveal .mistake-file pre { height: 6.2em; }
+      .reveal pre[data-id="cluster-out"] { height: 8.6em; }
+      /* The screenshot of the notification, without the desktop around it. */
+      .reveal .popup { display: block; margin: 0 auto; width: 45%; clip-path: inset(8% 1.8% 8% 1.8% round 14px); }
+      /* .sketch: the drawings. Purple is an active link or what runs in it, gray an
+         ended link, blue a move. */
+      .reveal .sketch { width: 100%; overflow: visible; }
+      .sketch text { font: 600 21px var(--r-main-font); fill: #222; }
+      .sketch .name { font: 700 25px var(--r-heading-font); text-anchor: middle; }
+      .sketch .start { text-anchor: start; }
+      .sketch .code { font: 500 19px var(--r-code-font); }
+      .sketch .small { font-size: 19px; }
+      .sketch .mid, .sketch .inv { text-anchor: middle; }
+      .sketch .end { text-anchor: end; }
+      .sketch .inv { fill: #fff; }
+      .sketch .link { fill: var(--nlesc-purple); stroke: var(--nlesc-purple); stroke-width: 3; }
+      .sketch:has([data-fragment-index="1"].visible) #link1, .sketch:has([data-fragment-index="3"].visible) #link2 { fill: var(--light-gray); stroke: var(--light-gray); }
+      .sketch .move { fill: #0077a8; }
+      .sketch .done { fill: var(--nlesc-yellow); }
+      .sketch .frame, .sketch .node, .sketch .waiting { fill: #fff; stroke: var(--nlesc-purple); stroke-width: 3; }
+      .sketch .node { fill: #f1f1f1; stroke: #999; stroke-width: 2; }
+      .sketch .waiting, .sketch .dashed { stroke-dasharray: 8 6; }
+      .sketch .line { fill: none; stroke: #222; stroke-width: 2.5; marker-end: url(#tip); }
+      .sketch .plain { marker-end: none; }
+      .sketch .baton { fill: none; stroke: var(--nlesc-yellow); stroke-width: 8; marker-end: url(#tip-baton); }
+      .sketch .baton-tip { fill: var(--nlesc-yellow); }
+    </style>
     <script src="http://localhost:35729/livereload.js"></script>
   </head>
   <body>
@@ -33,77 +81,614 @@
           data-background-video-muted="true"
           data-markdown>
             <textarea data-template>
-              # My Title
-              ## Subtitle
+              # GUTS Meeting
+              ## Infretis Demo
 
-              [Author Name](mailto:a.name@esciencecenter.nl)
+              [Ole Mussmann](mailto:o.mussmann@esciencecenter.nl), [Lourens Veen](mailto:l.veen@esciencecenter.nl)
             </textarea>
           </section>
 
           <section> <!-- start of nested slides/column -->
-            <section data-state="standard">
-              <h2>html slides</h2>
-              <p>content</p>
-              <p>with html</p>
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                # Current State
+              </textarea>
             </section>
 
             <section data-state="standard" data-markdown>
               <textarea data-template>
-                # Header
+                ## Challenges
 
-                - list item
-                - another one
+                - Long runs get killed by SLURM
+                - Manual setup
+                  - Job scripts
+                  - Restarts
+                  - `wmdrun`
+
+                Note:
+
+                **`wmdrun`**
+
+                - infretis's list of GROMACS commands, one per worker, written by hand.
+                - Each entry sets threads and pinning, so that two workers do not use the same cores: `gmx mdrun -ntomp 1 -ntmpi 1 -pinoffset 0 -pin on`, then `-pinoffset 1`, ...
+                - It depends on the number of workers and on the node. Change either one, and the whole list has to be rewritten.
+                - A mistake gives no error: moves share cores and are just slow.
+                - Now: leave it out. `gutsrun` builds the command for each move, and HyperQueue picks the cores.
+                - LAMMPS ignores the values.
               </textarea>
             </section>
-          </section> <!-- end of nested slides/column -->
 
-          <section> <!-- layout classes, see dist/plugin/escience_theme/README.md -->
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Proof-of-Concept
+
+                Temporary `infretis` fork, each move is a HyperQueue task
+
+                - Same
+                  - `infretis.toml`
+                  - `load/`
+                  - engine inputs
+                  - output files
+                - New
+                  - `gutsrun.toml`
+                  - `infretisrun` ➡️ `gutsrun-infretis submit`
+              </textarea>
+            </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Config
+
+                - `infretis.toml`: what to simulate
+                - `gutsrun.toml`: how to run it
+
+                Will be merged later.
+
+              </textarea>
+            </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Daisy-Chain 🌼
+
+                <svg class="sketch" viewBox="0 0 940 320" role="img" aria-label="Link 1 queues link 2 and hands over restart.toml when it stops">
+                  <defs>
+                    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker>
+                    <marker id="tip-baton" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path class="baton-tip" d="M0 0 10 5 0 10z"/></marker>
+                  </defs>
+                  <path class="line" d="M10 300H930"/><text class="small end" x="930" y="285">time</text>
+                  <text class="code" x="0" y="112">submit</text><path class="line" d="M10 130H92"/>
+                  <rect class="link" id="link1" x="100" y="70" width="230" height="120" rx="10"/>
+                  <g class="fragment fade-out" data-fragment-index="1"><text class="name inv" x="215" y="108">link 1</text><text class="inv mid" x="215" y="140">one Slurm job</text><text class="inv mid" x="215" y="170">steps 0 to 84</text></g>
+                  <g class="fragment" data-fragment-index="0">
+                    <path class="line dashed" d="M130 196C130 262 560 262 560 196"/><text class="small mid" x="345" y="270">queues link 2</text>
+                    <g class="fragment fade-out" data-fragment-index="1"><rect class="waiting" x="510" y="70" width="200" height="120" rx="10"/><text class="name mid" x="610" y="108">link 2</text><text class="mid" x="610" y="140">waits</text></g>
+                  </g>
+                  <g class="fragment" data-fragment-index="1">
+                    <text class="name" x="215" y="108">link 1</text><text class="mid" x="215" y="140">ended</text><text class="mid" x="215" y="170">steps 0 to 84</text>
+                    <path class="baton" d="M336 130H494"/><text class="code mid" x="420" y="108">restart.toml</text>
+                    <rect class="link" id="link2" x="510" y="70" width="200" height="120" rx="10"/>
+                    <g class="fragment fade-out" data-fragment-index="3"><text class="name inv" x="610" y="108">link 2</text><text class="inv mid" x="610" y="140">continues</text><text class="inv mid" x="610" y="170">steps 84 to 100</text></g>
+                  </g>
+                  <g class="fragment" data-fragment-index="2">
+                    <path class="line dashed" d="M590 196C590 262 855 262 855 196"/><text class="small mid" x="722" y="270">queues link 3</text>
+                    <rect class="waiting" x="780" y="70" width="150" height="120" rx="10"/><text class="name mid" x="855" y="108">link 3</text>
+                    <text class="mid fragment fade-out" data-fragment-index="3" x="855" y="140">waits</text>
+                  </g>
+                  <g class="fragment" data-fragment-index="3">
+                    <text class="name" x="610" y="108">link 2</text><text class="mid" x="610" y="140">ended</text><text class="mid" x="610" y="170">steps 84 to 100</text>
+                    <text class="name mid" x="610" y="50">run is done</text><text class="mid" x="855" y="140">cancelled</text><path class="line plain" d="M815 100H895"/>
+                  </g>
+                </svg>
+
+                Note:
+
+                - **Link:** one ordinary Slurm job.
+                - **Chain:** the whole run, a row of such jobs.
+
+                **How it goes**
+
+                1. `submit` queues link 1 only.
+                2. When link 1 starts, it queues link 2. Slurm holds link 2 until link 1 has ended.
+                3. Shortly before its walltime (90 s by default), link 1 gets a signal, saves and stops.
+                4. Link 2 starts, queues link 3, and continues at the same step.
+                5. When the run is done, the waiting link is cancelled.
+
+                - There is at most one job waiting.
+                - `links` is a limit, not a target.
+                - A link that fails cancels the next one, so a broken run does not use up the budget.
+                - Moves still running at a stop are redone in the next link.
+              </textarea>
+            </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Inside a Link
+
+                <svg class="sketch" viewBox="0 0 940 390" role="img" aria-label="infretis picks the moves, HyperQueue places them on the nodes of the Slurm job">
+                  <rect class="frame" x="5" y="5" width="930" height="380" rx="14"/><text class="name start" x="28" y="42">link = one Slurm job</text>
+                  <rect class="node" x="540" y="30" width="370" height="130" rx="10"/><text class="small end" x="890" y="60">node 1</text>
+                  <rect class="node" x="540" y="180" width="370" height="130" rx="10"/><text class="small end" x="890" y="294">node 2</text>
+                  <rect class="link" x="30" y="120" width="165" height="100" rx="10"/><text class="name inv" x="112" y="162">infretis</text><text class="inv mid small" x="112" y="194">which move?</text>
+                  <g class="fragment" data-fragment-index="0">
+                    <path class="line" d="M201 170H270"/>
+                    <rect class="link" x="278" y="120" width="175" height="100" rx="10"/><text class="name inv" x="365" y="162">HyperQueue</text><text class="inv mid small" x="365" y="194">which cores?</text>
+                    <path class="line" d="M459 155 532 105"/><path class="line" d="M459 185 532 235"/>
+                  </g>
+                  <g class="fragment fade-out" data-fragment-index="2">
+                    <g class="fragment" data-fragment-index="0"><rect class="move" x="560" y="80" width="75" height="60" rx="6"/><text class="inv mid small" x="597.5" y="117">move</text><rect class="move" x="645" y="80" width="75" height="60" rx="6"/><text class="inv mid small" x="682.5" y="117">move</text><rect class="move" x="730" y="80" width="75" height="60" rx="6"/><text class="inv mid small" x="767.5" y="117">move</text><rect class="move" x="815" y="80" width="75" height="60" rx="6"/><text class="inv mid small" x="852.5" y="117">move</text>
+                      <rect class="move" x="560" y="195" width="75" height="60" rx="6"/><text class="inv mid small" x="597.5" y="232">move</text><rect class="move" x="645" y="195" width="75" height="60" rx="6"/><text class="inv mid small" x="682.5" y="232">move</text><rect class="move" x="730" y="195" width="75" height="60" rx="6"/><text class="inv mid small" x="767.5" y="232">move</text><rect class="move" x="815" y="195" width="75" height="60" rx="6"/><text class="inv mid small" x="852.5" y="232">move</text></g>
+                    <g class="fragment" data-fragment-index="1"><rect class="done" x="560" y="195" width="75" height="60" rx="6"/><text class="mid small" x="597.5" y="232">done</text></g>
+                  </g>
+                  <g class="fragment" data-fragment-index="1">
+                    <path class="line" d="M597 261V350H112V228"/><text class="mid small" x="330" y="338">finished move = one step</text>
+                  </g>
+                  <g class="fragment" data-fragment-index="2">
+                    <rect class="move" x="560" y="72" width="330" height="196" rx="8"/><text class="name inv" x="725" y="166">one move</text><text class="inv mid" x="725" y="198">on both nodes (GROMACS)</text>
+                  </g>
+                </svg>
+
+                Note:
+
+                - infretis decides which move comes next. HyperQueue decides where it runs.
+                - As many moves at once as there are infretis workers, here 8.
+                - A finished move is one step, and makes room for the next.
+                - Last click: large systems. Each move gets whole nodes instead. It is one or the other for a run, set in `gutsrun.toml`. GROMACS only.
+                - Each link starts its own HyperQueue. Nothing to install or run by hand.
+              </textarea>
+            </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## `site.toml`
+                ### Cluster-specific Config File
+
+                - Partition, cores, modules, walltime policy
+                  - Autodetect later
+                - Supplied by us, written once per cluster
+                - Switch cluster with `site = "snellius"` in `gutsrun.toml`
+
+                Note:
+
+                **What is a partition?**
+
+                - A group of nodes that Slurm offers under one name, with its own limits. You pick one when you submit a job (`sbatch --partition=...`).
+                - Every cluster names them differently: `defq` on DAS-6, `rome` (128-core CPU nodes) on Snellius.
+                - It is in the site file, so users do not have to know it.
+
+                **Walltime policy:** DAS-6 allows 15 minutes during the day. That is a rule; Slurm does not enforce it.
+              </textarea>
+            </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Current Status
+
+                - Tested
+                  - LAMMPS (DAS-6, SNELLIUS)
+                  - GROMACS on CPU, GPU, and multiple nodes (DAS-6)
+                - Open
+                  - OpenMM
+                  - Snellius GPUs
+                  - ...?
+              </textarea>
+            </section>
+          </section>
+
+          <section>
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                # Demo
+              </textarea>
+            </section>
+
+            <!-- .terminal: one .step per command; the command and its output are
+                 separate fragments. -->
             <section data-state="standard">
-              <h2>Columns</h2>
-              <div class="columns items-center" style="--columns: 2fr 1fr">
-                <div>
-                  <p>Two equal columns by default.</p>
-                  <p>Widths: <code>--columns</code><br>Gap: <code>--gap</code></p>
+              <h2>Install</h2>
+              <div class="window terminal">
+                <div class="step">
+                  <pre><code class="language-shell" data-trim>
+                    $ git clone https://github.com/GUTSframework/infretis_hyperqueue.git
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    Cloning into 'infretis_hyperqueue'...
+                    Resolving deltas: 100% (1180/1180), done.
+                  </code></pre>
                 </div>
-                <img src="./files/desk-593327_1920.jpg" alt="A desk">
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ cd infretis_hyperqueue
+                    $ scripts/setup-venv.sh
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    Successfully installed … infretis-2026.1.1 …
+                    Successfully installed gutsrun-0.0.1
+                    ok: …/site-packages/infretis/__init__.py
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ scripts/get-hq.sh
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    hq-v0.26.2-linux-x64.tar.gz: OK
+                    hyperqueue v0.26.2
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ export PATH=~/infretis_hyperqueue/bin:$PATH
+                    $ gutsrun-infretis --help
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    usage: gutsrun-infretis [-h] {submit,status,stop} ...
+                  </code></pre>
+                </div>
               </div>
+              <aside class="notes">
+                <ul>
+                  <li>Once per cluster, without admin rights. It took 39 s on DAS-6.</li>
+                  <li><code>setup-venv.sh</code> installs infretis (our fork) and gutsrun; <code>get-hq.sh</code> gets HyperQueue.</li>
+                  <li>Not shown: three settings that only DAS-6 needs, and the MD engines. On Snellius the engines are modules.</li>
+                </ul>
+              </aside>
             </section>
 
             <section data-state="standard">
-              <h2>Cards</h2>
-              <div class="columns" style="--columns: repeat(3, 1fr)">
-                <div class="card">A plain card</div>
-                <div class="card bordered">A bordered card</div>
-                <div class="card highlight">A highlighted card</div>
+              <h2>The run directory</h2>
+              <div class="window terminal">
+                <div class="step">
+                  <pre><code class="language-shell" data-trim>
+                    $ cd water
+                    $ ls
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    infretis.toml  lammps_input  load  orderp.py
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ vim gutsrun.toml
+                  </code></pre>
+                </div>
               </div>
+              <div class="window fragment" data-title="gutsrun.toml">
+                <pre><code class="language-toml" data-trim>
+                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  time  = "00:05:00"   # walltime of each Slurm job
+                  links = 5            # at most this many jobs in the chain
+                </code></pre>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li>An ordinary infretis directory, plus one file of three lines.</li>
+                  <li><code>time</code> is the walltime of one link. Five minutes is only for the demo, to see links change.</li>
+                </ul>
+              </aside>
             </section>
 
             <section data-state="standard">
-              <h2>Cards with fragments</h2>
-              <div class="card bordered">
-                <strong>Artificial Intelligence</strong>
-                <div class="card bordered fragment" data-fragment-index="0">
-                  <strong>Machine Learning</strong>
-                  <div class="card fragment" data-fragment-index="1">
-                    <strong>Generative AI</strong>
-                    <div class="columns" style="--columns: repeat(3, 1fr)">
-                      <div class="card">Language models</div>
-                      <div class="card fragment semi-fade-out" data-fragment-index="2">Image models</div>
-                      <div class="card fragment semi-fade-out" data-fragment-index="2">Audio models</div>
-                    </div>
-                  </div>
+              <h2>Dry run</h2>
+              <div class="window terminal">
+                <div class="step">
+                  <pre><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit --check
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim data-line-numbers="1-10|1-4|5|6-8|9-10">
+                    walltime per link: 00:05:00 (from gutsrun.toml)
+                    engines: lammps (from infretis.toml)
+                    workers: 4 (from infretis.toml)
+                    cores per move: 1 (default)
+                    nodes per link: 1 (derived: 4 workers, 24 moves … per node of 24)
+                    site setup (sites/das6.toml):
+                      export PATH="/var/scratch/$USER/miniforge3/md-bin:$PATH"
+                      …
+                    checks passed: water on das6, not started (no restart.toml)
+                    would submit link 1 of 5: sbatch … --partition=defq --nodes=1 …
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                This runs on the login node. Nothing is submitted or written.
+                <ol>
+                  <li><em>First four lines:</em> each value says where it comes from: your file, infretis's file, or a default.</li>
+                  <li><em>Nodes:</em> you did not set this, it is worked out. 4 workers are 4 moves at a time, with 1 core each; a node has 24 cores, so one node is enough. It also shows waste: 20 cores stay idle here. Fine for a demo.</li>
+                  <li><em>Site setup:</em> comes from the site file that we supply. It makes the MD engine available in the job.</li>
+                  <li><em>Last two lines:</em> the checks passed, and this is the <code>sbatch</code> command it would run. <code>defq</code> is the partition: the group of nodes the job goes to. "Not started" means that this is a new run.</li>
+                </ol>
+                <ul>
+                  <li>Not checked: <code>load/</code> and the engine's input files.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <!-- Two slides per pair; reveal.js morphs between them. Lines with the same
+                 text stay in place, which needs data-line-numbers. -->
+            <section data-state="standard" data-auto-animate data-auto-animate-restart>
+              <h2>A mistake is caught early</h2>
+              <div class="window mistake-file" data-title="gutsrun.toml">
+                <pre data-id="mistake-toml"><code class="language-toml" data-trim data-line-numbers>
+                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  time  = "00:05:00"   # walltime of each Slurm job
+                  links = 5            # at most this many jobs in the chain
+                  cores_per_task = 200
+                </code></pre>
+              </div>
+              <div class="window terminal">
+                <div class="step">
+                  <pre data-id="mistake-cmd"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit --check
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    gutsrun-infretis: cores_per_task is 200, but a node of das6 has 24
+                    cores (cores_per_node); no move would ever start
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li>200 cores per move, but a node has 24. Without the check, no move would ever start.</li>
+                  <li>Refused on the login node, with the reason, before any waiting in the queue.</li>
+                  <li>Next click: the line is gone, and the same check passes.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard" data-auto-animate>
+              <h2>A mistake is caught early</h2>
+              <div class="window mistake-file" data-title="gutsrun.toml">
+                <pre data-id="mistake-toml"><code class="language-toml" data-trim data-line-numbers>
+                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  time  = "00:05:00"   # walltime of each Slurm job
+                  links = 5            # at most this many jobs in the chain
+                </code></pre>
+              </div>
+              <div class="window terminal">
+                <div class="step">
+                  <pre data-id="mistake-cmd"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit --check
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    …
+                    checks passed: water on das6, not started (no restart.toml)
+                  </code></pre>
                 </div>
               </div>
             </section>
 
-            <section data-state="standard">
-              <h2>Stepper</h2>
-              <div class="stepper" style="--columns: 7em repeat(2, 1fr)">
-                <div class="step card columns"><strong>Create</strong><span>Generate</span><span>Summarize</span></div>
-                <div class="detail columns"><em>e.g.</em><span>Text, code</span><span>Papers</span></div>
-                <div class="step card columns fragment"><strong>Find</strong><span>Search</span><span>Predict</span></div>
-                <div class="detail columns"><em>e.g.</em><span>Documents</span><span>Outcomes</span></div>
+            <section data-state="standard" data-auto-animate data-auto-animate-restart>
+              <h2>Another cluster</h2>
+              <div class="window" data-title="gutsrun.toml">
+                <pre data-id="cluster-toml"><code class="language-toml" data-trim data-line-numbers>
+                  site  = "das6"       # the cluster, described in sites/das6.toml
+                  time  = "00:05:00"   # walltime of each Slurm job
+                  links = 5            # at most this many jobs in the chain
+                </code></pre>
               </div>
+              <div class="window terminal">
+                <div class="step">
+                  <pre data-id="cluster-cmd"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit --check
+                  </code></pre>
+                  <pre class="fragment" data-id="cluster-out"><code class="language-plaintext" data-trim data-line-numbers>
+                    nodes per link: 1 (derived: 4 workers, 24 moves … per node of 24)
+                    site setup (sites/das6.toml):
+                      export PATH="/var/scratch/$USER/miniforge3/md-bin:$PATH"
+                      …
+                    checks passed: water on das6, not started (no restart.toml)
+                    would submit link 1 of 5: sbatch … --partition=defq --nodes=1 …
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li>The setup for DAS-6. Next click: one word in the file changes.</li>
+                  <li>Watch the nodes line, the site setup and the partition.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard" data-auto-animate>
+              <h2>Another cluster</h2>
+              <div class="window" data-title="gutsrun.toml">
+                <pre data-id="cluster-toml"><code class="language-toml" data-trim data-line-numbers>
+                  site  = "snellius"   # the cluster, described in sites/snellius.toml
+                  time  = "00:05:00"   # walltime of each Slurm job
+                  links = 5            # at most this many jobs in the chain
+                </code></pre>
+              </div>
+              <div class="window terminal">
+                <div class="step">
+                  <pre data-id="cluster-cmd"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit --check
+                  </code></pre>
+                  <pre data-id="cluster-out"><code class="language-plaintext" data-trim data-line-numbers>
+                    nodes per link: 1 (derived: 4 workers, 128 moves … per node of 128)
+                    site setup (sites/snellius.toml):
+                      module load 2025
+                      module load LAMMPS/22Jul2025-foss-2024a-kokkos
+                      …
+                    checks passed: water on snellius, not started (no restart.toml)
+                    would submit link 1 of 5: sbatch … --partition=rome --nodes=1 …
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li>128 cores per node instead of 24, modules instead of our own install, partition <code>rome</code> instead of <code>defq</code>.</li>
+                  <li>The simulation itself is unchanged.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard">
+              <h2>The chain at work</h2>
+              <div class="window terminal">
+                <div class="step">
+                  <pre><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    …
+                    link 1: job 1296841; follow it with `gutsrun-infretis status --follow`
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis status --follow
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    --- 13:54:31
+                    water-short (das6): step 1 of 100
+                    link  1  job 1296841    RUNNING 0:06 node004
+                    link  2  job 1296842    PENDING 0:00 (Dependency)
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    --- 13:58:02
+                    water-short (das6): step 84 of 100
+                    link  1  job 1296841    ended …: … signal (walltime …), step 84 of 100
+                    link  2  job 1296842    RUNNING 0:11 node004
+                    link  3  job 1296843    PENDING 0:00 (Dependency)
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    --- 13:59:32
+                    water-short (das6): step 100 of 100
+                    link  1  job 1296841    ended …: … signal (walltime …), step 84 of 100
+                    link  2  job 1296842    ended …: done, step 100 of 100
+                    link  3  job 1296843    cancelled: the run was done
+                    chain over: the run is done
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li><em>Submit:</em> only link 1 is submitted.</li>
+                  <li><em>13:54:</em> link 1 runs and has already queued link 2. "Dependency": link 2 waits until link 1 has ended.</li>
+                  <li><em>13:58:</em> link 1 stopped before its walltime, at step 84. Link 2 took over at step 84 and queued link 3. "Stopped by a signal" is the normal end of a link, not an error.</li>
+                  <li><em>13:59:</em> step 100, the run is done. Link 3 is not needed and is cancelled.</li>
+                  <li>In reality this took 5 minutes. <code>--follow</code> looks every 30 s; the slide shows three of the updates.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard">
+              <h2>From the laptop</h2>
+              <div class="window terminal">
+                <div class="step">
+                  <pre><code class="language-shell" data-trim>
+                    $ ssh das6-fs0-vu infretis_hyperqueue/bin/gutsrun-infretis \
+                        status /var/scratch/mussmann/runs/water
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    water (das6): step 70 of 1000
+                    link  1  job 1296829    RUNNING 2:41 node004
+                    link  2  job 1296830    PENDING 0:00 (Dependency)
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ scripts/wait-jobs.sh das6-fs0-vu \
+                        --run /var/scratch/mussmann/runs/water
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    13:43:29
+                        water (das6): step 88 of 1000
+                        link  1  job 1296829    ended …: … signal (walltime …), step 79 …
+                        link  2  job 1296830    RUNNING 0:38 node004
+                        link  3  job 1296831    PENDING 0:00 (Dependency)
+                  </code></pre>
+                </div>
+              </div>
+              <img class="fragment popup" src="./files/notification.png" alt="Desktop notification: water: chain over, the run is done">
+              <aside class="notes">
+                <ul>
+                  <li>The run does not depend on your login session: log out, close the laptop.</li>
+                  <li>Desktop notifications are currently Linux-only.</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard">
+              <h2>Stop and resume</h2>
+              <div class="window terminal">
+                <div class="step">
+                  <pre><code class="language-shell" data-trim>
+                    $ gutsrun-infretis stop
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    link 3 (job 1296831): sent SIGTERM
+                    link 4 (job 1296834): cancelled
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis status
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    water (das6): step 174 of 1000
+                    …
+                    link  3  job 1296831    ended …: stopped by request, step 174 of 1000
+                    link  4  job 1296834    not in the queue, no end recorded
+                    chain over: stopped by request; `submit` again to continue
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis submit
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    …
+                    link 1: job 1296835; follow it with `gutsrun-infretis status --follow`
+                  </code></pre>
+                </div>
+                <div class="step">
+                  <pre class="fragment"><code class="language-shell" data-trim>
+                    $ gutsrun-infretis status
+                  </code></pre>
+                  <pre class="fragment"><code class="language-plaintext" data-trim>
+                    water (das6): step 179 of 1000
+                    link  1  job 1296835    RUNNING 0:13 node002
+                    link  2  job 1296836    PENDING 0:00 (Dependency)
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li><code>stop</code> ends the running link as the walltime would, and cancels the waiting one.</li>
+                  <li>There is no separate resume command: <code>submit</code> again. "From restart.toml" shows that it continues.</li>
+                  <li>It goes on from step 174. The link numbers start at 1 again, because this is a new chain.</li>
+                  <li>Moves that were cut off are redone.</li>
+                </ul>
+              </aside>
+            </section>
+          </section>
+
+          <section>
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Questions
+
+                - Realistic cases: complete run directories with `load/` (including starting trajectories)
+                - Cores, GPUs and nodes-per-move
+                - How long does a move take?
+                - Specific engine builds?
+                - Should half-finished moves resume? Is approximate resume OK for LAMMPS?
+                - What would you like to see in `status`?
+
+                Note:
+
+                **Resume**
+
+                - GROMACS: exact. It writes a checkpoint when it is stopped, and continues the same trajectory from there.
+                - LAMMPS: only approximate. Its restart files do not hold everything, for example the charge history of ReaxFF.
+                - The resumed trajectory is still valid dynamics, but not the one you would have had without the stop.
+                - Is that good enough for their science?
+              </textarea>
             </section>
           </section>
 
