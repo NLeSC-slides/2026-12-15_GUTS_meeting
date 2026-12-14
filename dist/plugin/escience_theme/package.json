@@ -1,0 +1,44 @@
+{
+  "name": "escience_theme",
+  "version": "0.3.0",
+  "description": "eScience Center theme for web presentations",
+  "type": "module",
+  "main": "escience.js",
+  "exports": {
+    ".": "./escience.js",
+    "./escience.css": "./escience.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "escience.js",
+    "escience.css",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node test/package.mjs && node test/screenshots.mjs"
+  },
+  "peerDependencies": {
+    "reveal.js": "^5.0.0 || ^6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OleMussmann/escience_theme.git"
+  },
+  "keywords": [
+    "reveal",
+    "reveal.js",
+    "theme"
+  ],
+  "author": "Ole Mussmann",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/OleMussmann/escience_theme/issues"
+  },
+  "homepage": "https://github.com/OleMussmann/escience_theme#readme",
+  "devDependencies": {
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.65.0",
+    "pngjs": "7.0.0",
+    "reveal.js": "5.2.1"
+  }
+}
