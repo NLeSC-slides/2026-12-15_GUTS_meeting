@@ -42,6 +42,11 @@
       /* The same height in both slides of a morph, so that nothing jumps. */
       .reveal .mistake-file pre { height: 6.2em; }
       .reveal pre[data-id="cluster-out"] { height: 8.6em; }
+      /* Code as typed: the code font would join e.g. "<n>-<job>" into an arrow. */
+      .reveal code { font-variant-ligatures: none; }
+      /* Several files on one slide: smaller code, less space between them. */
+      .reveal .compact { font-size: .8em; }
+      .reveal .compact .window { width: 100%; margin: .3em 0; }
       /* The screenshot of the notification, without the desktop around it. */
       .reveal .popup { display: block; margin: 0 auto; width: 45%; clip-path: inset(8% 1.8% 8% 1.8% round 14px); }
       /* .sketch: the drawings. Purple is an active link or what runs in it, gray an
@@ -66,6 +71,11 @@
       .sketch .plain { marker-end: none; }
       .sketch .baton { fill: none; stroke: var(--nlesc-yellow); stroke-width: 8; marker-end: url(#tip-baton); }
       .sketch .baton-tip { fill: var(--nlesc-yellow); }
+      /* Inline code as light chips. The theme's full-height, transparent gray
+         boxes touch on neighbouring lines and darken where they overlap; these
+         are smaller than the line and opaque. clone: a chip that wraps gets
+         rounded ends on both lines. */
+      .reveal :not(pre) > code { font-size: .85em; padding: .05em .3em; border-radius: .25em; background-color: #e3e3e3; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
     </style>
     <script src="http://localhost:35729/livereload.js"></script>
   </head>
@@ -132,18 +142,8 @@
                 - New
                   - `gutsrun.toml`
                   - `infretisrun` ➡️ `gutsrun-infretis submit`
-              </textarea>
-            </section>
 
-            <section data-state="standard" data-markdown>
-              <textarea data-template>
-                ## Config
-
-                - `infretis.toml`: what to simulate
-                - `gutsrun.toml`: how to run it
-
-                Will be merged later.
-
+                ⚠️ Testing functionality and user experience, will be rewritten. <!-- .element: class="fragment"  -->
               </textarea>
             </section>
 
@@ -236,6 +236,104 @@
                 - Last click: large systems. Each move gets whole nodes instead. It is one or the other for a run, set in `gutsrun.toml`. GROMACS only.
                 - Each link starts its own HyperQueue. Nothing to install or run by hand.
               </textarea>
+            </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Config
+
+                - `infretis.toml`: what to simulate
+                - `gutsrun.toml`: how to run it
+
+                Will be merged later.
+
+              </textarea>
+            </section>
+
+            <section data-state="standard">
+              <h2><code>gutsrun.toml</code>: Types of Runs</h2>
+              <div class="compact columns items-center" style="--columns: 7em 1fr; --gap: .2em 1em">
+                <div>Chained, 1 node</div>
+                <div class="window" data-title="water/gutsrun.toml">
+                  <pre><code class="language-toml" data-trim>
+                    site = "snellius"
+                    time = "00:05:00"     # walltime per link
+                    links = 5             # at most this many links
+                  </code></pre>
+                </div>
+                <div>1 move, 2 nodes</div>
+                <div class="window" data-title="puckering/gutsrun.toml">
+                  <pre><code class="language-toml" data-trim>
+                    site = "snellius"
+                    time = "00:20:00"
+                    links = 1
+                    nodes_per_task = 2    # two whole nodes for each move
+                    ntomp = 64            # 64 threads per MPI process:
+                                          #   128 cores / 64 = 2 processes per node
+                  </code></pre>
+                </div>
+                <div>GPU moves</div>
+                <div class="window" data-title="puckering-gpu/gutsrun.toml">
+                  <pre><code class="language-toml" data-trim>
+                    site = "snellius-h100"
+                    time = "00:10:00"
+                    links = 1
+                    cores_per_task = 16        # cores for each move: 64 per node / 4 GPUs
+                    gpus_per_task = 1          # one GPU for each move
+                    mdrun_flags = "-nb gpu"    # mdrun stops if it cannot use a GPU
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <p>The three files from <code>DEMO.md</code>, parts 3, 8 and 9. All three have run on Snellius.</p>
+                <ul>
+                  <li><em>Chained:</em> one core per move (the default), LAMMPS.</li>
+                  <li><em>Two nodes:</em> GROMACS only for now. gutsrun builds the MPI command only for GROMACS; LAMMPS would work the same way, but isn't built yet. Do they need it?</li>
+                  <li><em>GPU:</em> the H100 nodes have their own site file. 16 cores per move, so 4 moves fill a node: one per GPU. Command: <code>gmx mdrun -ntmpi 1 -ntomp 16 -nb gpu</code>.</li>
+                  <li>Links take whole nodes: one GPU move pays for all four GPUs of the node.</li>
+                  <li>Ranks, threads and pinning are never written by hand.</li>
+                  <li><code>ntomp</code>: Number of OpenMP Threads per MPI rank</li>
+                </ul>
+              </aside>
+            </section>
+
+            <section data-state="standard">
+              <h2><code>infretis.toml</code>: What Changes</h2>
+              <div class="compact">
+                <div class="window" data-title="infretis.toml, before">
+                  <pre><code class="language-toml" data-trim>
+[runner]
+workers = 4
+wmdrun = [
+    "gmx mdrun -ntomp 1 -ntmpi 1 -pinoffset 0 -pin on",
+    "gmx mdrun -ntomp 1 -ntmpi 1 -pinoffset 1 -pin on",
+    "gmx mdrun -ntomp 1 -ntmpi 1 -pinoffset 2 -pin on",
+    "gmx mdrun -ntomp 1 -ntmpi 1 -pinoffset 3 -pin on",
+]
+                  </code></pre>
+                </div>
+                <div class="window fragment" data-title="infretis.toml, with gutsrun">
+                  <pre><code class="language-toml" data-trim>
+[runner]
+workers = 4
+                  </code></pre>
+                </div>
+                <div class="window terminal fragment">
+                  <pre><code class="language-plaintext" data-trim>
+$ gutsrun-infretis submit --check     # with nodes_per_task = 2
+workers: 4 (from infretis.toml)
+nodes per move: 2 (from gutsrun.toml)
+nodes per link: 8 (derived: 4 workers × 2 nodes per move)
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li><code>wmdrun</code> goes. <code>gutsrun</code> builds the command for each move; with <code>nodes_per_task</code>, a <code>wmdrun</code> is refused.</li>
+                  <li>Everything else in <code>infretis.toml</code> stays: steps, engines, interfaces.</li>
+                  <li><code>workers</code> now sets what you pay for: 4 workers × 2 nodes = 8 nodes per link. <code>--check</code> shows it before you submit. In part 8 of <code>DEMO.md</code>, one worker was enough: 2 nodes.</li>
+                </ul>
+              </aside>
             </section>
 
             <section data-state="standard" data-markdown>
@@ -668,6 +766,24 @@
                 </ul>
               </aside>
             </section>
+
+            <section data-state="standard" data-markdown>
+              <textarea data-template>
+                ## Your Own Simulation
+
+                1. Take an infretis run directory that works:<br>`infretis.toml`, `load/`, engine inputs
+                2. Add `gutsrun.toml`: `site`, and `time` per link, e.g. `"1-00:00:00"`
+                3. `gutsrun-infretis submit --check`, read the nodes per link
+                4. `gutsrun-infretis submit`
+                5. Results: `infretis_data.txt`<br>Link logs: `.gutsrun/link<n>-<job>.out`
+
+                Note:
+                - Longer links mean fewer restarts.
+                - `restart.toml` is the state the next link continues from.
+                - If something fails, keep the run directory as it is: the failed link's `.gutsrun/link<n>-<job>.out` and `gutsrun.log` are what we need to see.
+                - Repo: github.com/GUTSframework/infretis_hyperqueue
+              </textarea>
+            </section>
           </section>
 
           <section>
@@ -691,6 +807,35 @@
                 - The resumed trajectory is still valid dynamics, but not the one you would have had without the stop.
                 - Is that good enough for their science?
               </textarea>
+            </section>
+
+            <section data-state="standard">
+              <h2>All Settings</h2>
+              <div class="compact">
+                <div class="window" data-title="gutsrun.toml">
+                  <pre><code class="language-toml" data-trim>
+                    site = "das6"
+                    links = 20              # a cap on the whole chain
+                    time = "00:14:00"       # walltime per link (not set: the site's max_walltime)
+                    margin = 90             # seconds before the walltime that SIGTERM comes
+                    cores_per_task = 1      # cores per infretis move, i.e. per MD engine call
+                    gpus_per_task = 0       # GPUs per infretis move
+                    # nodes_per_task = 2    # or: whole nodes per GROMACS move, instead of cores_per_task
+                    ntomp = 16              # GROMACS threads per rank (not set: the site's)
+                    nodes = 1               # nodes per link (not set: as many as the workers fill)
+                    constraint = "A4000"    # node features the links need, e.g. a GPU type
+                    time_request = "30m"    # start a move only if its link has this much time left
+                    mdrun_flags = "-nb gpu" # added to each GROMACS move's mdrun command
+                    name = "water-run-3"    # label in the Slurm job names (not set: the directory's name)
+                  </code></pre>
+                </div>
+              </div>
+              <aside class="notes">
+                <ul>
+                  <li>Backup slide, from the README's "Settings". Only <code>site</code> is needed.</li>
+                  <li>Each one is also a command-line option, which overrides the file.</li>
+                </ul>
+              </aside>
             </section>
           </section>
 
